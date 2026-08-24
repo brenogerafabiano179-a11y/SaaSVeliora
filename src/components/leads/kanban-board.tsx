@@ -17,11 +17,11 @@ import { formatCurrency } from "@/lib/format";
 
 export function KanbanBoard({ leads, showOwner }: { leads: Lead[]; showOwner: boolean }) {
   return (
-    <div className="grid grid-cols-1 gap-3 overflow-x-auto pb-2 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-[260px]">
+    <div className="flex flex-col gap-3 overflow-x-auto pb-2 lg:flex-row lg:items-start">
       {LEAD_STAGES.map((stage) => {
         const stageLeads = leads.filter((l) => l.stage === stage.value);
         return (
-          <div key={stage.value} className="flex min-w-0 flex-col gap-2 lg:min-w-[260px]">
+          <div key={stage.value} className="flex flex-col gap-2 lg:w-[260px] lg:shrink-0">
             <div className="flex items-center justify-between px-1">
               <h3 className="text-sm font-medium">{stage.label}</h3>
               <span className="text-xs text-muted-foreground">{stageLeads.length}</span>

@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ACTIVITY_TYPES, type LeadActivity } from "@/types/database";
+import { ACTIVITY_TYPES, ACTIVITY_TYPE_LABELS, type LeadActivity } from "@/types/database";
 import { formatDateTime } from "@/lib/format";
 
 export function ActivityTimeline({
@@ -72,8 +72,7 @@ export function ActivityTimeline({
           <div key={activity.id} className="rounded-md border border-border p-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">
-                {ACTIVITY_TYPES.find((t) => t.value === activity.activity_type)?.label ??
-                  activity.activity_type}
+                {ACTIVITY_TYPE_LABELS[activity.activity_type]}
                 {" · "}
                 {activity.author?.full_name ?? activity.author?.email ?? "—"}
               </span>

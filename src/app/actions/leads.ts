@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/session";
-import type { ActivityType, LeadStage } from "@/types/database";
+import { LEAD_STAGES, type ActivityType, type LeadStage } from "@/types/database";
 
 const leadSchema = z.object({
   clinic_name: z.string().trim().min(1, "Informe o nome da clínica."),
@@ -134,11 +134,12 @@ export async function updateLeadStage(leadId: string, stage: LeadStage, lostReas
     return { error: "Não foi possível atualizar o estágio." };
   }
 
+  const stageLabel = LEAD_STAGES.find((s) => s.value === stage)?.label ?? stage;
   await supabase.from("lead_activities").insert({
     lead_id: leadId,
     author_id: profile.id,
     activity_type: "mudanca_estagio",
-    content: `Estágio alterado para "${stage}".`,
+    content: `Estágio alterado para "${stageLabel}".`,
   });
 
   revalidatePath("/leads");

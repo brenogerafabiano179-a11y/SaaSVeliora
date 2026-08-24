@@ -37,6 +37,18 @@ export const ACTIVITY_TYPES: { value: ActivityType; label: string }[] = [
   { value: "tarefa", label: "Tarefa" },
 ];
 
+// Inclui "mudanca_estagio" (gerado automaticamente, não selecionável no formulário)
+// para exibir o rótulo certo na timeline em vez do valor cru do enum.
+export const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
+  nota: "Nota",
+  ligacao: "Ligação",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  reuniao: "Reunião",
+  tarefa: "Tarefa",
+  mudanca_estagio: "Mudança de estágio",
+};
+
 export const LEAD_SOURCES = [
   "Indicação",
   "Instagram",
