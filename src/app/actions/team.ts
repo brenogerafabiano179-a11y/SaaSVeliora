@@ -7,19 +7,20 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/session";
 import type { Role } from "@/types/database";
 
-const inviteSchema = z.object({
+const createSchema = z.object({
   email: z.string().trim().email("E-mail inválido."),
   full_name: z.string().trim().min(1, "Informe o nome."),
+  password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres."),
   role: z.enum(["admin", "sales"]),
 });
 
-export async function inviteEmployee(_prevState: unknown, formData: FormData) {
+export async function createEmployee(_prevState: unknown, formData: FormData) {
   const profile = await getCurrentProfile();
   if (profile.role !== "admin") {
-    return { error: "Apenas administradores podem convidar funcionários." };
+    return { error: "Apenas administradores podem criar funcionários." };
   }
 
-  const parsed = inviteSchema.safeParse(Object.fromEntries(formData.entries()));
+  const parsed = createSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
@@ -31,19 +32,79 @@ export async function inviteEmployee(_prevState: unknown, formData: FormData) {
     return { error: e instanceof Error ? e.message : "Configuração ausente." };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
-  const { data, error } = await admin.auth.admin.inviteUserByEmail(parsed.data.email, {
-    data: { full_name: parsed.data.full_name },
-    redirectTo: `${siteUrl}/auth/confirm?next=/definir-senha`,
+  const { data, error } = await admin.auth.admin.createUser({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    email_confirm: true,
+    user_metadata: { full_name: parsed.data.full_name },
   });
 
   if (error || !data.user) {
-    return { error: error?.message ?? "Não foi possível enviar o convite." };
+    return { error: error?.message ?? "Não foi possível criar o funcionário." };
   }
 
   if (parsed.data.role === "admin") {
     await admin.from("profiles").update({ role: "admin" }).eq("id", data.user.id);
+  }
+
+  revalidatePath("/time");
+  return { success: true };
+}
+
+export async function resetEmployeePassword(userId: string, newPassword: string) {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") {
+    return { error: "Apenas administradores podem trocar senhas." };
+  }
+  if (newPassword.length < 8) {
+    return { error: "A senha precisa ter pelo menos 8 caracteres." };
+  }
+
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Configuração ausente." };
+  }
+
+  const { error } = await admin.auth.admin.updateUserById(userId, { password: newPassword });
+  if (error) {
+    return { error: error.message ?? "Não foi possível trocar a senha." };
+  }
+
+  return { success: true };
+}
+
+export async function deleteEmployee(userId: string) {
+  const profile = await getCurrentProfile();
+  if (profile.role !== "admin") {
+    return { error: "Apenas administradores podem excluir funcionários." };
+  }
+  if (userId === profile.id) {
+    return { error: "Você não pode excluir sua própria conta." };
+  }
+
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Configuração ausente." };
+  }
+
+  const { count } = await admin
+    .from("leads")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", userId);
+
+  if (count && count > 0) {
+    return {
+      error: `Esse funcionário ainda é responsável por ${count} lead(s). Reatribua os leads a outra pessoa antes de excluir.`,
+    };
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) {
+    return { error: error.message ?? "Não foi possível excluir o funcionário." };
   }
 
   revalidatePath("/time");

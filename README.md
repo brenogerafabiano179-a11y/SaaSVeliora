@@ -31,23 +31,25 @@ automaticamente** (via trigger no banco). Para o seu primeiro acesso:
 
 1. No Supabase Dashboard do projeto (`ycnmgkvlzyenopfjhkml`) → Authentication → Users → **Add user**, crie sua conta com seu e-mail e uma senha.
 2. Faça login em `/login` com essa conta. Como é o primeiro usuário, ela já é criada como `admin`.
-3. A partir daí, convide o resto do time pela tela **Time** dentro do CRM.
+3. A partir daí, crie o resto do time pela tela **Time** dentro do CRM.
 
-## Convidar funcionários
+## Criar funcionários
 
-A tela **Time** (`/time`, só para admins) envia um convite por e-mail para o
-funcionário definir a própria senha. Isso usa a API administrativa do
-Supabase Auth, então requer a variável `SUPABASE_SERVICE_ROLE_KEY`:
+A tela **Time** (`/time`, só para admins) cria o login do funcionário direto
+— você define nome, e-mail, senha e cargo, e a pessoa já entra com essas
+credenciais (sem e-mail de convite). Dá também pra trocar a senha de
+qualquer um a qualquer momento e excluir contas. Isso usa a API
+administrativa do Supabase Auth, então requer a variável
+`SUPABASE_SERVICE_ROLE_KEY`:
 
 1. Supabase Dashboard → Project Settings → API → copie a `service_role secret`.
 2. Cole em `SUPABASE_SERVICE_ROLE_KEY` no `.env.local` (local) e nas variáveis
    de ambiente do seu provedor de deploy (produção). **Nunca** exponha essa
    chave no client nem faça commit dela.
-3. Configure também `NEXT_PUBLIC_SITE_URL` com a URL pública do app (ex:
-   `https://crm.suaempresa.com`) para o link do convite funcionar em produção.
 
-Sem essa chave configurada, a tela de convite mostra um aviso claro em vez de
-falhar silenciosamente.
+Sem essa chave configurada, a tela de "novo funcionário" mostra um aviso
+claro em vez de falhar silenciosamente. Excluir um funcionário que ainda é
+responsável por leads é bloqueado — reatribua os leads a outra pessoa antes.
 
 ## Banco de dados (Supabase)
 

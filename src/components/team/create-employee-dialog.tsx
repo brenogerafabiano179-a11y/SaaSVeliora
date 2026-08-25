@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
-import { inviteEmployee } from "@/app/actions/team";
+import { createEmployee } from "@/app/actions/team";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,13 +24,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export function InviteEmployeeDialog() {
+export function CreateEmployeeDialog() {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(
     async (prevState: unknown, formData: FormData) => {
-      const result = await inviteEmployee(prevState, formData);
+      const result = await createEmployee(prevState, formData);
       if (result?.success) {
-        toast.success("Convite enviado por e-mail.");
+        toast.success("Funcionário criado. Já pode entrar com o e-mail e senha.");
         setOpen(false);
       }
       return result;
@@ -48,9 +48,10 @@ export function InviteEmployeeDialog() {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Convidar funcionário</DialogTitle>
+          <DialogTitle>Novo funcionário</DialogTitle>
           <DialogDescription>
-            Um e-mail de convite será enviado para a pessoa definir a senha e acessar o CRM.
+            Crie o login diretamente — nada de e-mail de convite. A pessoa já entra com o
+            e-mail e senha definidos aqui.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} className="flex flex-col gap-4">
@@ -61,6 +62,17 @@ export function InviteEmployeeDialog() {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="email">E-mail</Label>
             <Input id="email" name="email" type="email" required />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="password">Senha</Label>
+            <Input
+              id="password"
+              name="password"
+              type="text"
+              minLength={8}
+              placeholder="Mínimo 8 caracteres"
+              required
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="role">Cargo</Label>
@@ -77,7 +89,7 @@ export function InviteEmployeeDialog() {
           {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
           <DialogFooter>
             <Button type="submit" disabled={pending}>
-              {pending ? "Enviando…" : "Enviar convite"}
+              {pending ? "Criando…" : "Criar funcionário"}
             </Button>
           </DialogFooter>
         </form>
