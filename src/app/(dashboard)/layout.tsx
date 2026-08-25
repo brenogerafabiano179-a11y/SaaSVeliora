@@ -4,6 +4,7 @@ import { signOut } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { NavLinks } from "@/components/nav-links";
+import { MobileNav } from "@/components/mobile-nav";
 
 export default async function DashboardLayout({
   children,
@@ -29,7 +30,10 @@ export default async function DashboardLayout({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-border bg-background px-4 md:px-6">
-          <div className="md:hidden font-semibold">CRM Veliora</div>
+          <div className="flex items-center gap-2 md:hidden">
+            <MobileNav isAdmin={profile.role === "admin"} />
+            <span className="font-semibold">CRM Veliora</span>
+          </div>
           <div className="ml-auto flex items-center gap-3">
             <div className="text-right">
               <p className="text-sm font-medium leading-tight">
