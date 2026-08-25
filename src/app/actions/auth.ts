@@ -11,11 +11,19 @@ export async function signIn(_prevState: unknown, formData: FormData) {
     return { error: "Informe e-mail e senha." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    return { error: "E-mail ou senha inválidos." };
+    if (error) {
+      return {
+        error: `DEBUG [${error.name}/${error.status}]: ${error.message} | url=${process.env.NEXT_PUBLIC_SUPABASE_URL ?? "undefined"}`,
+      };
+    }
+  } catch (e) {
+    return {
+      error: `DEBUG THROW: ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)} | url=${process.env.NEXT_PUBLIC_SUPABASE_URL ?? "undefined"}`,
+    };
   }
 
   redirect("/leads");
