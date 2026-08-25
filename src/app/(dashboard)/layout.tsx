@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { NavLinks } from "@/components/nav-links";
 import { MobileNav } from "@/components/mobile-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default async function DashboardLayout({
   children,
@@ -46,6 +47,7 @@ export default async function DashboardLayout({
             <Avatar>
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
+            <ThemeToggle />
             <form action={signOut}>
               <Button variant="outline" size="sm" type="submit">
                 Sair
