@@ -99,10 +99,15 @@ export async function updateLead(leadId: string, _prevState: unknown, formData: 
     update.owner_id = parsed.data.owner_id;
   }
 
-  const { error } = await supabase.from("leads").update(update).eq("id", leadId);
+  const { data, error } = await supabase.from("leads").update(update).eq("id", leadId).select("id");
 
   if (error) {
     return { error: "Não foi possível salvar as alterações." };
+  }
+  if (!data || data.length === 0) {
+    return {
+      error: "Esse lead não é mais seu (pode ter sido reatribuído). Atualize a página.",
+    };
   }
 
   revalidatePath("/leads");
@@ -112,9 +117,14 @@ export async function updateLead(leadId: string, _prevState: unknown, formData: 
 
 export async function deleteLead(leadId: string) {
   const supabase = await createClient();
-  const { error } = await supabase.from("leads").delete().eq("id", leadId);
+  const { data, error } = await supabase.from("leads").delete().eq("id", leadId).select("id");
   if (error) {
     return { error: "Não foi possível excluir o lead." };
+  }
+  if (!data || data.length === 0) {
+    return {
+      error: "Esse lead não é mais seu (pode ter sido reatribuído). Atualize a página.",
+    };
   }
   revalidatePath("/leads");
   redirect("/leads");
@@ -129,18 +139,26 @@ export async function updateLeadStage(leadId: string, stage: LeadStage, lostReas
     update.lost_reason = lostReason ?? null;
   }
 
-  const { error } = await supabase.from("leads").update(update).eq("id", leadId);
+  const { data, error } = await supabase.from("leads").update(update).eq("id", leadId).select("id");
   if (error) {
     return { error: "Não foi possível atualizar o estágio." };
   }
+  if (!data || data.length === 0) {
+    return {
+      error: "Esse lead não é mais seu (pode ter sido reatribuído). Atualize a página.",
+    };
+  }
 
   const stageLabel = LEAD_STAGES.find((s) => s.value === stage)?.label ?? stage;
-  await supabase.from("lead_activities").insert({
+  const { error: activityError } = await supabase.from("lead_activities").insert({
     lead_id: leadId,
     author_id: profile.id,
     activity_type: "mudanca_estagio",
     content: `Estágio alterado para "${stageLabel}".`,
   });
+  if (activityError) {
+    console.error("Falha ao registrar atividade de mudança de estágio:", activityError);
+  }
 
   revalidatePath("/leads");
   revalidatePath(`/leads/${leadId}`);
