@@ -73,3 +73,9 @@ enquanto `admin` tem acesso irrestrito. Um trigger impede que um usuário
 Qualquer host Node funciona (Vercel é o caminho mais simples dado que o
 Next.js é da Vercel). Configure as mesmas variáveis de `.env.example` no
 provedor de deploy.
+
+## DIMENSION 04 (`/dimension-04`)
+
+Experiência experimental, só front-end, sem banco de dados — não faz parte
+do CRM e não requer login nem `SUPABASE_*`. Veja
+[`src/app/dimension-04/README.md`](src/app/dimension-04/README.md).
