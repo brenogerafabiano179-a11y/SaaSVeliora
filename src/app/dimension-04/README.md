@@ -25,6 +25,18 @@ physics/math and what's artistic license — see [§10](#10-what-is-and-isnt-phy
 and the header comments in `src/lib/physics/spacetime.ts` and
 `src/lib/physics/tesseract.ts`.
 
+Every scene also carries a real, correctly-hedged explanation, not just an
+evocative caption: a short line always on screen, a "Learn more" drawer with
+the full version, and a **GUIDE** button (bottom-left, once you've entered)
+that opens the whole thing at once — including the one clarification most
+"fourth dimension" content glosses over: a literal fourth *spatial*
+dimension (the tesseract) and time as *relativity's* fourth dimension are
+two different, non-interchangeable ideas, and this site deliberately keeps
+them apart. All of that content lives in `src/lib/explanations.ts`, tagged
+the same way as the physics functions — mathematical fact, confirmed
+physics, open interpretation, or artistic visualization — so the confidence
+of a claim is never left ambiguous.
+
 ## 2. Running it
 
 From the repo root:

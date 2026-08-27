@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useExperienceStore, type ExperienceStateShape } from "@/store/experienceStore";
 import { LiveReadout } from "./LiveReadout";
 import { WControl } from "./WControl";
 import { QualityMenu } from "./QualityMenu";
 import { SceneCaption } from "./SceneCaption";
+import { GuideOverlay } from "./GuideOverlay";
 import { SCENES, sceneWeight } from "@/lib/scenes";
 import { blendedCameraTarget } from "@/lib/cameraPath";
 import { curvature } from "@/lib/physics/spacetime";
@@ -33,12 +35,14 @@ export function HUD() {
   const tesseractWeight = useExperienceStore((s) => sceneWeight(s.progress, tesseractScene, 0.08));
   const timeFrozen = useExperienceStore((s) => s.timeFrozen);
   const precisionMode = useExperienceStore((s) => s.precisionMode);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   if (!hasEntered) return null;
 
   const hudOpacity = (1 - horizonWeight * 0.75) * (1 - endWeight);
 
   return (
+    <>
     <div
       className="pointer-events-none fixed inset-0 z-20 select-none transition-opacity duration-700"
       style={{ opacity: hudOpacity }}
@@ -85,8 +89,15 @@ export function HUD() {
       </div>
 
       {/* bottom-left: quality + audio */}
-      <div className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8">
+      <div className="absolute bottom-6 left-6 flex items-center gap-4 sm:bottom-8 sm:left-8">
         <QualityMenu />
+        <button
+          type="button"
+          onClick={() => setGuideOpen(true)}
+          className="pointer-events-auto cursor-pointer font-mono text-[9px] tracking-[0.25em] text-white/35 uppercase transition-colors hover:text-white/80"
+        >
+          Guide
+        </button>
       </div>
 
       {/* bottom-right: W control, near the tesseract scene */}
@@ -94,5 +105,7 @@ export function HUD() {
         <WControl visible={tesseractWeight > 0.08} />
       </div>
     </div>
+    {guideOpen && <GuideOverlay onClose={() => setGuideOpen(false)} />}
+    </>
   );
 }
