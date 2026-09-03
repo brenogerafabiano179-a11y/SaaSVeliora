@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String?
+  logoUrl     String?
+  coverUrl    String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  categories  Category[]
+  products    Product[]
+}
+
+model Category {
+  id           String     @id @default(cuid())
+  name         String
+  position     Int        @default(0)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurantId String
+  products     Product[]
+
+  @@unique([restaurantId, name])
+}
+
+model Product {
+  id           String     @id @default(cuid())
+  name         String
+  description  String?
+  priceCents   Int
+  photoUrl     String?
+
+  // Modelo 3D em formato glTF/GLB — usado na Web (model-viewer / WebXR)
+  modelUrl     String?
+  // Modelo 3D em formato USDZ — usado no AR Quick Look do iOS/Safari
+  iosModelUrl  String?
+  // Escala real do objeto em metros (largura x altura x profundidade),
+  // usada para o modo AR mostrar o produto no tamanho verdadeiro sobre a mesa.
+  widthMeters  Float?
+  heightMeters Float?
+  depthMeters  Float?
+
+  available    Boolean    @default(true)
+  position     Int        @default(0)
+
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurantId String
+  category     Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId   String?
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
